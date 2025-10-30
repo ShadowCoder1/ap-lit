@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Siddhartha: The River's Wisdom </title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.3/p5.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap');
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    cursor: none;
+  }
+  
+  #container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+  
+  #title-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at center, rgba(0,0,0,0.3), rgba(0,0,0,0.8));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    opacity: 1;
+    transition: opacity 3s ease;
+    pointer-events: none;
+  }
+  
+  #title-overlay.hidden {
+    opacity: 0;
+  }
+  
+  .title-main {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(40px, 8vw, 120px);
+    font-weight: 700;
+    color: #f4e4c1;
+    text-align: center;
+    letter-spacing: 0.15em;
+    text-shadow: 0 0 40px rgba(244,228,193,0.5);
+    margin-bottom: 30px;
+    animation: titleGlow 4s ease-in-out infinite;
+  }
+  
+  .title-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(18px, 3vw, 36px);
+    font-weight: 300;
+    color: #d4c4a8;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    font-style: italic;
+  }
+
+  .title-author, .title-project {
+  font-family: 'Cormorant Garamond', serif;
+  color: #d4c4a8;
+  font-size: clamp(16px, 3vw, 28px);
+  text-align: center;
+  letter-spacing: 0.15em;
+  margin-bottom: 10px;
+}
+
+.title-project {
+  font-size: clamp(14px, 2.5vw, 24px);
+  font-style: italic;
+  color: rgba(255,255,255,0.7);
+}
+
+  
+  .title-instruction {
+    position: absolute;
+    bottom: 50px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(14px, 2vw, 20px);
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 0.1em;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  
+  @keyframes titleGlow {
+    0%, 100% { text-shadow: 0 0 40px rgba(244,228,193,0.5), 0 0 80px rgba(244,228,193,0.3); }
+    50% { text-shadow: 0 0 60px rgba(244,228,193,0.8), 0 0 120px rgba(244,228,193,0.5); }
+  }
+  
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+  
+  #quote-display {
+    position: fixed;
+    bottom: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 85%;
+    max-width: 1200px;
+    text-align: center;
+    z-index: 5;
+    opacity: 0;
+    transition: opacity 2s ease;
+  }
+  
+  #quote-display.visible {
+    opacity: 1;
+  }
+  
+  .quote-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(20px, 3.5vw, 48px);
+    font-weight: 400;
+    font-style: italic;
+    color: #f4e4c1;
+    line-height: 1.6;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.8), 0 0 40px rgba(244,228,193,0.3);
+    margin-bottom: 20px;
+  }
+  
+  .quote-attribution {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(12px, 2vw, 20px);
+    font-weight: 400;
+    color: #b4a488;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  
+  .chapter-indicator {
+    position: fixed;
+    top: 40px;
+    right: 50px;
+    font-family: 'Cinzel', serif;
+    font-size: clamp(11px, 1.5vw, 16px);
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    z-index: 5;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+  }
+  
+  .chapter-indicator.visible {
+    opacity: 1;
+  }
+  
+  #custom-cursor {
+    position: fixed;
+    width: 30px;
+    height: 30px;
+    border: 2px solid rgba(244,228,193,0.6);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1000;
+    transition: transform 0.1s ease;
+    box-shadow: 0 0 20px rgba(244,228,193,0.4);
+  }
+  
+  .progress-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #d4af37, #f4e4c1);
+    z-index: 5;
+    box-shadow: 0 0 10px rgba(212,175,55,0.8);
+    transition: width 0.5s ease;
+  }
+  
+  .om-symbol {
+    position: fixed;
+    top: 40px;
+    left: 50px;
+    font-size: clamp(30px, 5vw, 60px);
+    color: rgba(244,228,193,0.3);
+    z-index: 5;
+    opacity: 0;
+    transition: opacity 2s ease, color 3s ease;
+  }
+  
+  .om-symbol.visible {
+    opacity: 1;
+  }
+  
+  .om-symbol.enlightened {
+    color: rgba(244,228,193,0.9);
+    text-shadow: 0 0 30px rgba(244,228,193,0.6);
+  }
+  
+  #choice-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    backdrop-filter: blur(10px);
+  }
+  
+  #choice-overlay.active {
+    display: flex;
+  }
+  
+  .choice-container {
+    max-width: 900px;
+    width: 90%;
+    padding: 50px;
+    background: radial-gradient(circle at top, rgba(40,30,20,0.95), rgba(20,15,10,0.98));
+    border: 2px solid rgba(244,228,193,0.3);
+    border-radius: 20px;
+    box-shadow: 0 0 60px rgba(244,228,193,0.2);
+  }
+  
+  .choice-question {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(22px, 4vw, 36px);
+    color: #f4e4c1;
+    text-align: center;
+    margin-bottom: 15px;
+    font-style: italic;
+    line-height: 1.5;
+  }
+  
+  .choice-context {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(14px, 2vw, 18px);
+    color: #b4a488;
+    text-align: center;
+    margin-bottom: 40px;
+    line-height: 1.6;
+  }
+  
+  .choice-options {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  
+  .choice-option {
+    padding: 25px 35px;
+    background: linear-gradient(135deg, rgba(244,228,193,0.05), rgba(244,228,193,0.1));
+    border: 2px solid rgba(244,228,193,0.2);
+    border-radius: 15px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .choice-option:hover {
+    background: linear-gradient(135deg, rgba(244,228,193,0.15), rgba(244,228,193,0.2));
+    border-color: rgba(244,228,193,0.5);
+    transform: translateX(10px);
+    box-shadow: 0 0 30px rgba(244,228,193,0.3);
+  }
+  
+  .choice-option-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(16px, 2.5vw, 22px);
+    color: #f4e4c1;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  
+  .choice-option-desc {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(13px, 1.8vw, 16px);
+    color: #b4a488;
+    font-style: italic;
+    line-height: 1.4;
+  }
+  
+  .insight-reveal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    max-width: 800px;
+    width: 85%;
+    padding: 40px;
+    background: radial-gradient(circle, rgba(60,50,30,0.98), rgba(30,20,10,0.98));
+    border: 3px solid rgba(244,228,193,0.5);
+    border-radius: 20px;
+    box-shadow: 0 0 80px rgba(244,228,193,0.4);
+    z-index: 25;
+    display: none;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  
+  .insight-reveal.visible {
+    display: block;
+    opacity: 1;
+  }
+  
+  .insight-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(20px, 3.5vw, 32px);
+    color: #d4af37;
+    text-align: center;
+    margin-bottom: 25px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  
+  .insight-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(16px, 2.5vw, 22px);
+    color: #f4e4c1;
+    line-height: 1.8;
+    margin-bottom: 20px;
+    font-style: italic;
+  }
+  
+  .insight-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(15px, 2.2vw, 20px);
+    color: #b4a488;
+    text-align: center;
+    padding: 20px;
+    border-left: 3px solid rgba(244,228,193,0.3);
+    margin: 20px 0;
+    line-height: 1.6;
+  }
+  
+  .insight-continue {
+    background: linear-gradient(135deg, #d4af37, #f4e4c1);
+    border: none;
+    padding: 15px 40px;
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    color: #1a1410;
+    border-radius: 30px;
+    cursor: pointer;
+    display: block;
+    margin: 30px auto 0;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 20px rgba(212,175,55,0.4);
+  }
+  
+  .insight-continue:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 30px rgba(212,175,55,0.6);
+  }
+  
+  .path-tracker {
+    position: fixed;
+    top: 50px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 15px;
+    z-index: 5;
+    opacity: 0;
+    transition: opacity 1s ease;
+  }
+  
+  .path-tracker.visible {
+    opacity: 1;
+  }
+  
+  .path-stat {
+    background: rgba(0,0,0,0.6);
+    padding: 10px 20px;
+    border-radius: 20px;
+    border: 1px solid rgba(244,228,193,0.3);
+    backdrop-filter: blur(5px);
+  }
+  
+  .path-stat-label {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    color: #b4a488;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+  
+  .path-stat-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    color: #f4e4c1;
+    font-weight: 600;
+  }
+  
+  #minigame-invitation {
+    position: fixed;
+    bottom: 120px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, rgba(212,175,55,0.2), rgba(244,228,193,0.2));
+    padding: 25px 50px;
+    border: 3px solid rgba(244,228,193,0.6);
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+    opacity: 0;
+    transition: all 0.5s ease;
+    z-index: 5;
+    box-shadow: 0 0 40px rgba(244,228,193,0.4);
+    animation: pulseGlow 2s ease-in-out infinite;
+  }
+  
+  @keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 40px rgba(244,228,193,0.4); }
+    50% { box-shadow: 0 0 60px rgba(244,228,193,0.7); }
+  }
+  
+  #minigame-invitation.visible {
+    opacity: 1;
+  }
+  
+  .minigame-invite-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(18px, 3vw, 28px);
+    color: #f4e4c1;
+    text-align: center;
+    margin-bottom: 8px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  
+  .minigame-invite-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(14px, 2vw, 18px);
+    color: #b4a488;
+    font-style: italic;
+    text-align: center;
+  }
+  
+  #minigame-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    display: none;
+    z-index: 5;
+    pointer-events: none;
+  }
+  
+  #minigame-overlay.active {
+    display: block;
+  }
+  
+  .minigame-hud {
+    position: fixed;
+    top: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 40px;
+    z-index: 35;
+    pointer-events: auto;
+  }
+  
+  .minigame-stat {
+    background: rgba(0,0,0,0.7);
+    padding: 15px 30px;
+    border: 2px solid rgba(244,228,193,0.4);
+    border-radius: 15px;
+    backdrop-filter: blur(5px);
+    text-align: center;
+  }
+  
+  .minigame-stat-label {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    color: #b4a488;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  
+  .minigame-stat-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    color: #f4e4c1;
+    font-weight: 700;
+  }
+  
+  .minigame-instructions {
+    position: fixed;
+    top: 120px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.8);
+    padding: 20px 40px;
+    border: 2px solid rgba(244,228,193,0.3);
+    border-radius: 15px;
+    max-width: 600px;
+    text-align: center;
+    z-index: 35;
+    pointer-events: auto;
+  }
+  
+  .minigame-instructions-title {
+    font-family: 'Cinzel', serif;
+    font-size: 18px;
+    color: #d4af37;
+    margin-bottom: 10px;
+    letter-spacing: 0.1em;
+  }
+  
+  .minigame-instructions-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    color: #b4a488;
+    line-height: 1.6;
+  }
+  
+  .minigame-complete {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(60,50,30,0.98), rgba(30,20,10,0.98));
+    padding: 50px;
+    border: 3px solid rgba(244,228,193,0.6);
+    border-radius: 20px;
+    box-shadow: 0 0 80px rgba(244,228,193,0.5);
+    text-align: center;
+    max-width: 500px;
+    z-index: 40;
+    display: none;
+  }
+  
+  .minigame-complete.visible {
+    display: block;
+  }
+  
+  .minigame-complete-title {
+    font-family: 'Cinzel', serif;
+    font-size: 36px;
+    color: #d4af37;
+    margin-bottom: 20px;
+    letter-spacing: 0.15em;
+  }
+  
+  .minigame-complete-score {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    color: #f4e4c1;
+    margin-bottom: 20px;
+  }
+  
+  .minigame-complete-message {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    color: #b4a488;
+    line-height: 1.8;
+    font-style: italic;
+    margin-bottom: 30px;
+  }
+  
+  .minigame-complete-btn {
+    background: linear-gradient(135deg, #d4af37, #f4e4c1);
+    border: none;
+    padding: 15px 40px;
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    color: #1a1410;
+    border-radius: 30px;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+  }
+  
+  .minigame-complete-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 30px rgba(212,175,55,0.6);
+  }
+</style>
+</head>
+<body>
+<div class="title-author">By Sritej Padmanabhan</div>
+<div class="title-project">AP Literature Project</div>
+
+
+<div id="container"></div>
+
+<div id="title-overlay">
+  <div class="title-main">SIDDHARTHA</div>
+  <div class="title-sub">The River's Wisdom</div>
+  <div class="title-author">By Sritej Padmanabhan</div>
+  <div class="title-project">AP Literature Project</div>
+  <div class="title-instruction">Move to Begin the Journey</div>
+</div>
+
+<div class="om-symbol">ॐ</div>
+<div class="chapter-indicator"></div>
+<div class="progress-bar"></div>
+
+<div id="quote-display">
+  <div class="quote-text"></div>
+  <div class="quote-attribution">— Hermann Hesse, Siddhartha</div>
+</div>
+
+<div id="custom-cursor"></div>
+
+<div id="choice-overlay">
+  <div class="choice-container">
+    <div class="choice-question"></div>
+    <div class="choice-context"></div>
+    <div class="choice-options"></div>
+  </div>
+</div>
+
+<div class="insight-reveal">
+  <div class="insight-title"></div>
+  <div class="insight-text"></div>
+  <div class="insight-quote"></div>
+  <button class="insight-continue">Continue the Journey</button>
+</div>
+
+<div class="path-tracker">
+  <div class="path-stat">
+    <div class="path-stat-label">Wisdom</div>
+    <div class="path-stat-value" id="wisdom-value">0</div>
+  </div>
+  <div class="path-stat">
+    <div class="path-stat-label">Detachment</div>
+    <div class="path-stat-value" id="detachment-value">0</div>
+  </div>
+  <div class="path-stat">
+    <div class="path-stat-label">Understanding</div>
+    <div class="path-stat-value" id="understanding-value">0</div>
+  </div>
+</div>
+
+<div id="minigame-invitation">
+  <div class="minigame-invite-title">The Ferryman's Journey</div>
+  <div class="minigame-invite-text">Become Vasudeva. Ferry souls across the river.</div>
+  <div style="margin-top: 15px; display: flex; gap: 15px; justify-content: center;">
+    <button id="play-minigame-btn" style="background: linear-gradient(135deg, #d4af37, #f4e4c1); border: none; padding: 10px 25px; font-family: 'Cinzel', serif; font-size: 14px; color: #1a1410; border-radius: 20px; cursor: pointer; letter-spacing: 0.1em;">PLAY</button>
+    <button id="skip-minigame-btn" style="background: transparent; border: 2px solid rgba(244,228,193,0.4); padding: 10px 25px; font-family: 'Cinzel', serif; font-size: 14px; color: #b4a488; border-radius: 20px; cursor: pointer; letter-spacing: 0.1em;">SKIP</button>
+  </div>
+</div>
+
+<div id="minigame-overlay">
+  <div class="minigame-hud">
+    <div class="minigame-stat">
+      <div class="minigame-stat-label">Souls Ferried</div>
+      <div class="minigame-stat-value" id="game-score">0</div>
+    </div>
+    <div class="minigame-stat">
+      <div class="minigame-stat-label">Time</div>
+      <div class="minigame-stat-value" id="game-timer">30</div>
+    </div>
+  </div>
+  
+  <div class="minigame-instructions">
+    <div class="minigame-instructions-title">How to Ferry</div>
+    <div class="minigame-instructions-text">
+      Use ← → arrows to steer • ↑ ↓ to move • Pick up passengers (glowing figures) • Ferry them to the golden shore • Press ESC to return
+    </div>
+  </div>
+</div>
+
+<div class="minigame-complete">
+  <div class="minigame-complete-title">Journey Complete</div>
+  <div class="minigame-complete-score"></div>
+  <div class="minigame-complete-message"></div>
+  <div style="display: flex; gap: 15px; justify-content: center; margin-top: 30px;">
+    <button class="minigame-complete-btn" onclick="playAgain()">Play Again</button>
+    <button class="minigame-complete-btn" onclick="closeMinigame()">Continue Journey</button>
+  </div>
+</div>
+
+<script>
+
+let canvas;
+let time = 0;
+let chapter = 0; 
+let chapterProgress = 0;
+let transitionProgress = 0;
+let transitioning = false;
+
+let waterParticles = [];
+let lightRays = [];
+let lotusFlowers = [];
+let mandalas = [];
+let glowOrbs = [];
+
+let mouseTrail = [];
+let hasStarted = false;
+let lastMouseMove = 0;
+
+let minigame = {
+  active: false,
+  unlocked: false,
+  boat: null,
+  passengers: [],
+  score: 0,
+  timer: 0,
+  maxTime: 30000,
+  difficulty: 1
+};
+
+const CHAPTERS = [
+  {
+    name: "THE SEEKER",
+    duration: 15000, 
+    quotes: [
+      "I can think. I can wait. I can fast.",
+      "What could I say to you that would be of value, except that perhaps you seek too much?",
+      "Wisdom cannot be imparted. Wisdom that a wise man attempts to impart always sounds like foolishness to someone else."
+    ],
+    palette: {
+      bg1: [15, 25, 45],
+      bg2: [30, 45, 75],
+      accent1: [100, 140, 180],
+      accent2: [140, 180, 220],
+      glow: [180, 200, 240]
+    },
+    visual: 'seeking'
+  },
+  {
+    name: "THE WORLD",
+    duration: 15000,
+    quotes: [
+      "He had tasted riches, had tasted lust, had tasted power.",
+      "Slowly, like moisture entering the dying tree trunk, filling it slowly, making it rot, the world of riches and pleasures filled his soul.",
+      "He had learned to trade, to use power, to enjoy woman."
+    ],
+    palette: {
+      bg1: [60, 35, 15],
+      bg2: [80, 50, 25],
+      accent1: [200, 140, 60],
+      accent2: [220, 180, 100],
+      glow: [255, 215, 120]
+    },
+    visual: 'worldly'
+  },
+  {
+    name: "SUFFERING",
+    duration: 15000,
+    quotes: [
+      "Never had he felt so strongly the indestructibility of life, the eternity of every moment.",
+      "He saw mankind going through life in a childlike manner which he loved.",
+      "A thousand threads bound him to everything living."
+    ],
+    palette: {
+      bg1: [45, 20, 50],
+      bg2: [65, 30, 75],
+      accent1: [130, 80, 150],
+      accent2: [160, 100, 180],
+      glow: [200, 140, 220]
+    },
+    visual: 'suffering'
+  },
+  {
+    name: "BY THE RIVER",
+    duration: 18000,
+    quotes: [
+      "The river is everywhere at the same time, at the source and at the mouth, at the waterfall, at the ferry, in the ocean and in the mountains.",
+      "Have you also learned that secret from the river; that there is no such thing as time?",
+      "The river laughed. It laughed bright and clear at the old ferryman."
+    ],
+    palette: {
+      bg1: [20, 40, 50],
+      bg2: [30, 60, 75],
+      accent1: [80, 160, 180],
+      accent2: [120, 200, 220],
+      glow: [180, 240, 255]
+    },
+    visual: 'river'
+  },
+  {
+    name: "AWAKENING",
+    duration: 20000,
+    quotes: [
+      "Om—the perfection of consciousness, the unity of all existence.",
+      "Wisdom is not communicable. The wisdom which a wise man tries to communicate always sounds foolish.",
+      "Within you there is a stillness and a sanctuary to which you can retreat at any time and be yourself.",
+      "The opposite of every truth is just as true."
+    ],
+    palette: {
+      bg1: [55, 45, 25],
+      bg2: [75, 65, 45],
+      accent1: [220, 190, 120],
+      accent2: [244, 228, 193],
+      glow: [255, 245, 220]
+    },
+    visual: 'awakening'
+  }
+];
+
+const PHILOSOPHICAL_CHOICES = [
+  {
+    chapter: 0,
+    trigger: 8000,
+    question: "The young Siddhartha has mastered meditation and ascetic practices. The Buddha himself offers enlightenment through his teachings.",
+    context: "What does Siddhartha choose?",
+    options: [
+      {
+        text: "Accept the Buddha's Path",
+        desc: "Follow proven wisdom. Why struggle when enlightenment is offered?",
+        wisdom: -1,
+        attachment: 1,
+        understanding: 0,
+        insight: {
+          title: "The Paradox of Teaching",
+          text: "Siddhartha respectfully declines. He recognizes that the Buddha achieved enlightenment through his own experience, not through following another's path. True wisdom cannot be transferred like knowledge—it must be lived.",
+          quote: "\"I have had to experience so much stupidity, so many vices, so much error, so much nausea, disillusionment and sorrow, just in order to become a child again and begin anew. I had to experience despair, I had to sink to the greatest mental depths.\"",
+          revelation: "Hesse reveals that enlightenment isn't a destination reached through shortcuts, but a transformation earned through direct experience. Siddhartha's rejection of the Buddha isn't arrogance—it's the recognition that each person's path to truth is their own."
+        }
+      },
+      {
+        text: "Forge His Own Path",
+        desc: "Reject doctrine. Seek truth through lived experience, not borrowed wisdom.",
+        wisdom: 2,
+        attachment: 0,
+        understanding: 1,
+        insight: {
+          title: "The Courage to Seek",
+          text: "Siddhartha chooses his own journey, understanding that genuine wisdom emerges from personal experience, not inherited teachings. This is both liberation and burden—the freedom to discover, but also the necessity to suffer.",
+          quote: "\"I have always thirsted for knowledge, I have always been full of questions. I have questioned the Brahmins, year after year, and I have questioned the Vedas, year after year... But they all had one thing in common: they knew nothing.\"",
+          revelation: "The novel's deepest insight: wisdom and knowledge are fundamentally different. Knowledge can be taught, but wisdom must be earned through the full spectrum of human experience—pleasure and pain, attachment and release, seeking and finding."
+        }
+      }
+    ]
+  },
+  
+  {
+    chapter: 1,
+    trigger: 7000,
+    question: "Siddhartha has tasted wealth, pleasure, and power. Kamala offers him endless sensual delights. The merchant life brings comfort.",
+    context: "Does he continue in the world, or recognize its emptiness?",
+    options: [
+      {
+        text: "Embrace the Material World",
+        desc: "Why deny these pleasures? Perhaps worldly experience IS the path to understanding.",
+        wisdom: 0,
+        attachment: 2,
+        understanding: 1,
+        insight: {
+          title: "The Necessary Descent",
+          text: "Siddhartha allows himself to fully experience worldly pleasure. This isn't failure—it's essential. Only by tasting everything can he understand the nature of desire and attachment. He must become lost to find himself.",
+          quote: "\"He had to experience despair, he had to sink to the lowest mental state to experience the pull of life and the desire to escape from it. Slowly, like moisture entering a dying tree trunk, the world of the senses, desire, and illusion filled his soul.\"",
+          revelation: "Hesse suggests that asceticism alone cannot lead to enlightenment. Siddhartha's time in the material world isn't a detour—it's an essential chapter. We cannot reject what we haven't truly experienced. Wisdom requires knowing both extremes."
+        }
+      },
+      {
+        text: "Recognize the Illusion (Maya)",
+        desc: "See through the temporary pleasures. These are chains disguised as gifts.",
+        wisdom: 2,
+        attachment: -1,
+        understanding: 2,
+        insight: {
+          title: "Seeing Through Samsara",
+          text: "Siddhartha recognizes the cycle of desire and dissatisfaction. The pleasures he once sought now taste hollow. This isn't intellectual knowledge—it's visceral understanding born from experience. He's ready to move beyond.",
+          quote: "\"He was disgusted with himself. His life had become stale and flat. He had pursued pleasure, and pleasure had eluded him. He felt old, weary, and very much alone.\"",
+          revelation: "True detachment doesn't come from avoiding desire, but from experiencing it fully and seeing its limitations. Siddhartha doesn't reject the world because he's told to—he leaves it because he's tasted it completely and found it wanting."
+        }
+      }
+    ]
+  },
+  
+  {
+    chapter: 2,
+    trigger: 6000,
+    question: "His son rejects him. The boy runs away to the city, choosing the same material life Siddhartha abandoned. The pain is unbearable.",
+    context: "How does he respond to this suffering?",
+    options: [
+      {
+        text: "Chase After His Son",
+        desc: "Save him from making the same mistakes. A father's love demands action.",
+        wisdom: 0,
+        attachment: 2,
+        understanding: 0,
+        insight: {
+          title: "The Wound That Teaches",
+          text: "Siddhartha nearly chases his son, but Vasudeva stops him. He realizes his son must walk his own path, just as Siddhartha did. The pain of watching someone you love suffer is its own profound teaching about attachment and letting go.",
+          quote: "\"Love can be begged, bought, received as a gift, found in the street, but it cannot be stolen. You are pursuing the wrong course. Your son must go his own way. You cannot accompany him.\"",
+          revelation: "Perhaps Hesse's most painful insight: love doesn't mean controlling or protecting. Real love is allowing others their own journey, even into suffering. Siddhartha learns that his love for his son is itself a form of attachment he must transcend."
+        }
+      },
+      {
+        text: "Let Him Go",
+        desc: "Everyone must find their own path. Even his son must experience what cannot be taught.",
+        wisdom: 3,
+        attachment: -2,
+        understanding: 3,
+        insight: {
+          title: "The Ultimate Release",
+          text: "Siddhartha lets his son go, understanding finally what he couldn't understand before: that we cannot save others from their necessary suffering. His son must make his own mistakes, just as Siddhartha did. This release is simultaneously heartbreak and enlightenment.",
+          quote: "\"The river laughed. Yes, that was how it was, everything came back, and nothing was lost. Everything returned to its source, everything was timeless.\"",
+          revelation: "The deepest wisdom comes through the hardest lessons. By releasing his son, Siddhartha completes the cycle—he rejected his own father's path to find truth, and now his son rejects him. The pattern repeats, and in accepting this, Siddhartha understands the eternal nature of the river: everything flows, nothing is lost, all is one."
+        }
+      }
+    ]
+  },
+  
+  {
+    chapter: 3,
+    trigger: 9000,
+    question: "Vasudeva asks: 'What have you learned from the river?' The water flows endlessly, containing all voices, all times, all suffering and joy.",
+    context: "What truth does Siddhartha hear in the river?",
+    options: [
+      {
+        text: "The River Shows Unity",
+        desc: "All things are one. Past, present, future—all exist simultaneously in the eternal now.",
+        wisdom: 3,
+        attachment: -1,
+        understanding: 3,
+        insight: {
+          title: "The Timeless Present",
+          text: "Siddhartha hears all voices in the river at once—birth and death, laughter and weeping, seeking and finding. They merge into a single sound: Om. Time is an illusion. Everything that has happened is happening now. All separation is false.",
+          quote: "\"The river is everywhere at the same time, at the source and at the mouth, at the waterfall, at the ferry, at the current, in the ocean and in the mountains, everywhere, and that the present only exists for it, not the shadow of the past nor the shadow of the future.\"",
+          revelation: "Hesse's ultimate metaphysical claim: linear time is maya (illusion). The river teaches that past and future collapse into an eternal present. This isn't mystical poetry—it's a direct insight into the nature of consciousness. When we stop dividing experience into before and after, we glimpse eternity."
+        }
+      },
+      {
+        text: "The River Shows Acceptance",
+        desc: "Everything is as it should be. Nothing needs to change. Suffering and joy are equal.",
+        wisdom: 2,
+        attachment: -2,
+        understanding: 2,
+        insight: {
+          title: "Perfect As It Is",
+          text: "The river accepts everything that flows through it—sewage and snowmelt, life and death. It judges nothing, rejects nothing. Siddhartha learns this radical acceptance: reality doesn't need fixing. It is already perfect, already complete.",
+          quote: "\"The river has taught me to listen; you will learn from it too. The river knows everything; one can learn everything from it.\"",
+          revelation: "The paradox at the heart of Buddhism and Siddhartha: enlightenment doesn't come from changing the world, but from accepting it completely. Not passive resignation, but active recognition that everything—even suffering—is part of the perfection of existence."
+        }
+      }
+    ]
+  },
+  
+  {
+    chapter: 4,
+    trigger: 10000,
+    question: "Govinda, his childhood friend, returns—still seeking, still searching for enlightenment through doctrine and discipline. He asks Siddhartha to teach him.",
+    context: "What does Siddhartha tell his oldest friend?",
+    options: [
+      {
+        text: "Teach Him The Path",
+        desc: "Share what he's learned. Why should Govinda struggle when wisdom is here?",
+        wisdom: -1,
+        attachment: 0,
+        understanding: 1,
+        insight: {
+          title: "The Irony of Wisdom",
+          text: "Siddhartha tries to explain, but realizes the impossibility: the very act of teaching contradicts the lesson. Wisdom cannot be transmitted because it exists only in the living of it. To teach enlightenment is to make it an object, when it can only be a state of being.",
+          quote: "\"Wisdom cannot be imparted. Wisdom that a wise man attempts to impart always sounds like foolishness to someone else.\"",
+          revelation: "The supreme irony: Hesse writes a novel about how wisdom can't be communicated. The book itself becomes a koan, a paradox. We cannot learn Siddhartha's lesson by reading about it—we can only be inspired to live our own journey toward it."
+        }
+      },
+      {
+        text: "Refuse to Teach",
+        desc: "Truth cannot be taught—only found. Each must discover their own enlightenment.",
+        wisdom: 4,
+        attachment: -2,
+        understanding: 4,
+        insight: {
+          title: "The Wordless Teaching",
+          text: "Instead of speaking, Siddhartha asks Govinda to kiss his forehead. In that moment, Govinda sees everything: all of Siddhartha's faces—young, old, joyful, suffering—all existing simultaneously. This is the teaching beyond words: unity, timelessness, perfection.",
+          quote: "\"But there is one thing which these so clear, so venerable teachings do not contain: they do not contain the mystery of what the Sublime One has experienced for himself, he alone among hundreds of thousands.\"",
+          revelation: "Hesse's final statement: the finger pointing at the moon is not the moon. All teachings, all books (including this one), can only point toward truth. The actual experience of enlightenment is wordless, immediate, and utterly personal. Om."
+        }
+      }
+    ]
+  }
+];
+
+let currentQuote = 0;
+let quoteTimer = 0;
+let quoteFading = false;
+
+let choiceSystem = {
+  active: false,
+  currentChoice: null,
+  choices: [],
+  playerPath: [],
+  wisdom: 0,
+  attachment: 0,
+  understanding: 0
+};
+
+
+class WaterParticle {
+  constructor(x, y, chapter) {
+    this.pos = createVector(x, y);
+    this.vel = createVector(random(-0.3, 1.5), random(-0.2, 0.2));
+    this.acc = createVector(0, 0);
+    this.size = random(2, 8);
+    this.alpha = random(100, 255);
+    this.chapter = chapter;
+    this.lifespan = random(200, 400);
+    this.age = 0;
+  }
+  
+  update() {
+    let flowX = 0.5;
+    let flowY = sin(this.pos.x * 0.01 + time * 0.02) * 0.3;
+    
+    if (this.chapter === 1) { 
+      flowX += sin(time * 0.05) * 0.4;
+      flowY += cos(time * 0.03) * 0.4;
+    } else if (this.chapter === 3) { 
+      flowX = 0.8;
+      flowY = sin(this.pos.x * 0.005 + time * 0.01) * 0.2;
+    } else if (this.chapter === 4) {
+      flowY -= 0.1;
+      flowX *= 0.7;
+    }
+    
+    this.acc.set(flowX, flowY);
+    this.vel.add(this.acc);
+    this.vel.mult(0.98);
+    this.pos.add(this.vel);
+    
+    this.age++;
+    
+    if (this.pos.x > width + 50) this.pos.x = -50;
+    if (this.pos.x < -50) this.pos.x = width + 50;
+    if (this.pos.y > height + 50) this.pos.y = -50;
+    if (this.pos.y < -50) this.pos.y = height + 50;
+  }
+  
+  draw(palette) {
+    let fadeFactor = 1;
+    if (this.age > this.lifespan * 0.7) {
+      fadeFactor = map(this.age, this.lifespan * 0.7, this.lifespan, 1, 0);
+    }
+    
+    noStroke();
+    fill(palette.accent1[0], palette.accent1[1], palette.accent1[2], this.alpha * fadeFactor);
+    ellipse(this.pos.x, this.pos.y, this.size);
+    
+    fill(palette.glow[0], palette.glow[1], palette.glow[2], 30 * fadeFactor);
+    ellipse(this.pos.x, this.pos.y, this.size * 2);
+  }
+  
+  isDead() {
+    return this.age > this.lifespan;
+  }
+}
+
+class LightRay {
+  constructor(x, chapter) {
+    this.x = x;
+    this.y = 0;
+    this.length = random(height * 0.3, height * 0.7);
+    this.alpha = random(20, 60);
+    this.speed = random(0.1, 0.3);
+    this.width = random(40, 120);
+    this.chapter = chapter;
+  }
+  
+  update() {
+    this.alpha += sin(time * 0.05 + this.x * 0.01) * 0.5;
+  }
+  
+  draw(palette) {
+    push();
+    translate(this.x, this.y);
+    
+    for (let i = 0; i < this.length; i += 2) {
+      let alphaFade = map(i, 0, this.length, this.alpha, 0);
+      let widthFade = map(i, 0, this.length, this.width, this.width * 0.3);
+      
+      noStroke();
+      fill(palette.glow[0], palette.glow[1], palette.glow[2], alphaFade);
+      ellipse(0, i, widthFade, 4);
+    }
+    
+    pop();
+  }
+}
+
+class LotusFlower {
+  constructor(x, y, chapter) {
+    this.pos = createVector(x, y);
+    this.size = random(30, 80);
+    this.petals = floor(random(8, 16));
+    this.rotation = random(TWO_PI);
+    this.alpha = 0;
+    this.growth = 0;
+    this.maxAlpha = random(180, 255);
+    this.chapter = chapter;
+    this.bloomSpeed = random(0.01, 0.03);
+    this.rotateSpeed = random(-0.005, 0.005);
+  }
+  
+  update() {
+    if (this.growth < 1) {
+      this.growth += this.bloomSpeed;
+      this.alpha = this.maxAlpha * this.growth;
+    }
+    this.rotation += this.rotateSpeed;
+  }
+  
+  draw(palette) {
+    push();
+    translate(this.pos.x, this.pos.y);
+    rotate(this.rotation);
+    
+    let currentSize = this.size * this.growth;
+    
+    for (let i = 0; i < this.petals; i++) {
+      let angle = (TWO_PI / this.petals) * i;
+      push();
+      rotate(angle);
+      
+      noStroke();
+      fill(palette.accent2[0], palette.accent2[1], palette.accent2[2], this.alpha);
+      ellipse(currentSize * 0.6, 0, currentSize * 0.5, currentSize * 0.25);
+      
+      fill(palette.glow[0], palette.glow[1], palette.glow[2], this.alpha * 0.5);
+      ellipse(currentSize * 0.6, 0, currentSize * 0.3, currentSize * 0.15);
+      pop();
+    }
+    
+    fill(palette.accent1[0], palette.accent1[1], palette.accent1[2], this.alpha);
+    ellipse(0, 0, currentSize * 0.3);
+    
+    fill(palette.glow[0], palette.glow[1], palette.glow[2], this.alpha * 0.7);
+    ellipse(0, 0, currentSize * 0.15);
+    
+    pop();
+  }
+  
+  isFullyGrown() {
+    return this.growth >= 1;
+  }
+}
+
+class Mandala {
+  constructor(x, y, chapter) {
+    this.pos = createVector(x, y);
+    this.size = 0;
+    this.maxSize = random(200, 400);
+    this.rotation = 0;
+    this.layers = floor(random(5, 10));
+    this.alpha = 0;
+    this.chapter = chapter;
+  }
+  
+  update() {
+    if (this.size < this.maxSize) {
+      this.size += 2;
+      this.alpha = map(this.size, 0, this.maxSize, 0, 150);
+    }
+    this.rotation += 0.003;
+  }
+  
+  draw(palette) {
+    push();
+    translate(this.pos.x, this.pos.y);
+    rotate(this.rotation);
+    
+    noFill();
+    strokeWeight(1.5);
+    
+    for (let layer = 0; layer < this.layers; layer++) {
+      let r = (this.size / this.layers) * (layer + 1);
+      let points = 6 + layer * 2;
+      
+      stroke(palette.accent1[0], palette.accent1[1], palette.accent1[2], this.alpha / (layer + 1));
+      
+      beginShape();
+      for (let i = 0; i <= points; i++) {
+        let angle = (TWO_PI / points) * i;
+        let x = cos(angle) * r;
+        let y = sin(angle) * r;
+        vertex(x, y);
+      }
+      endShape(CLOSE);
+      
+      if (layer > 0) {
+        stroke(palette.glow[0], palette.glow[1], palette.glow[2], this.alpha * 0.3 / (layer + 1));
+        for (let i = 0; i < points; i++) {
+          let angle1 = (TWO_PI / points) * i;
+          let angle2 = (TWO_PI / points) * ((i + floor(points / 2)) % points);
+          line(
+            cos(angle1) * r, sin(angle1) * r,
+            cos(angle2) * r, sin(angle2) * r
+          );
+        }
+      }
+    }
+    
+    pop();
+  }
+  
+  isComplete() {
+    return this.size >= this.maxSize;
+  }
+}
+
+class GlowOrb {
+  constructor(x, y, chapter) {
+    this.pos = createVector(x, y);
+    this.vel = createVector(random(-0.2, 0.2), random(-0.5, -0.1));
+    this.size = random(5, 15);
+    this.alpha = random(150, 255);
+    this.pulsePhase = random(TWO_PI);
+    this.chapter = chapter;
+    this.lifespan = random(150, 300);
+    this.age = 0;
+  }
+  
+  update() {
+    this.vel.y -= 0.02; 
+    this.pos.add(this.vel);
+    this.alpha -= 0.5;
+    this.age++;
+  }
+  
+  draw(palette) {
+    let pulse = 1 + sin(time * 0.1 + this.pulsePhase) * 0.3;
+    
+    noStroke();
+    fill(palette.glow[0], palette.glow[1], palette.glow[2], this.alpha * 0.3);
+    ellipse(this.pos.x, this.pos.y, this.size * pulse * 2);
+    
+    fill(palette.glow[0], palette.glow[1], palette.glow[2], this.alpha);
+    ellipse(this.pos.x, this.pos.y, this.size * pulse);
+  }
+  
+  isDead() {
+    return this.alpha <= 0 || this.age > this.lifespan;
+  }
+}
+
+
+class FerryBoat {
+  constructor() {
+    this.pos = createVector(width * 0.1, height * 0.5);
+    this.vel = createVector(0, 0);
+    this.angle = 0;
+    this.size = 40;
+    this.passenger = null;
+  }
+  
+  update() {
+    if (keyIsDown(LEFT_ARROW)) this.angle -= 0.08;
+    if (keyIsDown(RIGHT_ARROW)) this.angle += 0.08;
+    if (keyIsDown(UP_ARROW)) {
+      this.vel.add(p5.Vector.fromAngle(this.angle).mult(0.3));
+    }
+    if (keyIsDown(DOWN_ARROW)) {
+      this.vel.add(p5.Vector.fromAngle(this.angle + PI).mult(0.2));
+    }
+    
+    this.vel.mult(0.96); 
+    this.pos.add(this.vel);
+    
+    this.pos.x = constrain(this.pos.x, 50, width - 50);
+    this.pos.y = constrain(this.pos.y, height * 0.3, height * 0.8);
+  }
+  
+  draw() {
+    push();
+    translate(this.pos.x, this.pos.y);
+    rotate(this.angle);
+    
+    fill(139, 90, 60);
+    stroke(100, 60, 40);
+    strokeWeight(2);
+    beginShape();
+    vertex(-this.size, 0);
+    vertex(-this.size * 0.7, -this.size * 0.4);
+    vertex(this.size * 0.7, -this.size * 0.4);
+    vertex(this.size, 0);
+    vertex(this.size * 0.7, this.size * 0.2);
+    vertex(-this.size * 0.7, this.size * 0.2);
+    endShape(CLOSE);
+    
+    stroke(100, 60, 40);
+    line(0, -this.size * 0.3, 0, -this.size * 1.2);
+    
+    noStroke();
+    fill(244, 228, 193, 200);
+    triangle(-5, -this.size * 1.1, -5, -this.size * 0.4, -this.size * 0.6, -this.size * 0.7);
+    
+    if (this.passenger) {
+      fill(255, 215, 0);
+      ellipse(0, 0, 15, 15);
+    }
+    
+    pop();
+  }
+  
+  pickup(passenger) {
+    if (!this.passenger && dist(this.pos.x, this.pos.y, passenger.pos.x, passenger.pos.y) < this.size) {
+      this.passenger = passenger;
+      return true;
+    }
+    return false;
+  }
+  
+  dropoff() {
+    if (this.passenger && this.pos.x > width * 0.85) {
+      this.passenger = null;
+      return true;
+    }
+    return false;
+  }
+}
+
+class Passenger {
+  constructor() {
+    this.pos = createVector(random(width * 0.1, width * 0.3), random(height * 0.35, height * 0.75));
+    this.waiting = true;
+    this.alpha = 255;
+    this.pulsePhase = random(TWO_PI);
+  }
+  
+  draw() {
+    if (!this.waiting) return;
+    
+    let pulse = 1 + sin(frameCount * 0.05 + this.pulsePhase) * 0.2;
+    
+    push();
+    translate(this.pos.x, this.pos.y);
+    
+    noStroke();
+    fill(180, 240, 255, 60 * pulse);
+    ellipse(0, 0, 50 * pulse, 50 * pulse);
+    
+    fill(244, 228, 193, this.alpha);
+    ellipse(0, -20, 15, 15); 
+    rectMode(CENTER);
+    rect(0, -5, 10, 20); 
+    
+    fill(255, 255, 255, 150);
+    for (let i = 0; i < 3; i++) {
+      let angle = frameCount * 0.02 + i * TWO_PI / 3;
+      let r = 25 + sin(frameCount * 0.05 + i) * 5;
+      ellipse(cos(angle) * r, sin(angle) * r, 3, 3);
+    }
+    
+    pop();
+  }
+}
+
+
+function setup() {
+  canvas = createCanvas(windowWidth, windowHeight);
+  canvas.parent('container');
+  
+  initializeChapter(0);
+}
+
+
+function inviteMinigame() {
+  if (!minigame.unlocked && chapter >= 3) {
+    minigame.unlocked = true;
+    document.getElementById('minigame-invitation').classList.add('visible');
+    
+    document.getElementById('play-minigame-btn').onclick = () => {
+      startMinigame();
+    };
+    
+    document.getElementById('skip-minigame-btn').onclick = () => {
+      skipMinigame();
+    };
+  }
+}
+
+function skipMinigame() {
+  document.getElementById('minigame-invitation').classList.remove('visible');
+  minigame.unlocked = false; 
+}
+
+function startMinigame() {
+  minigame.active = true;
+  minigame.score = 0;
+  minigame.timer = minigame.maxTime;
+  minigame.boat = new FerryBoat();
+  minigame.passengers = [];
+  
+  for (let i = 0; i < 5; i++) {
+    minigame.passengers.push(new Passenger());
+  }
+  
+  document.getElementById('minigame-invitation').classList.remove('visible');
+  document.getElementById('minigame-overlay').classList.add('active');
+  document.getElementById('quote-display').classList.remove('visible');
+}
+
+function updateMinigame() {
+  
+  minigame.timer -= deltaTime;
+  document.getElementById('game-timer').textContent = Math.ceil(minigame.timer / 1000);
+  
+  if (minigame.timer <= 0) {
+    endMinigame();
+    return;
+  }
+  
+  minigame.boat.update();
+  
+  for (let i = minigame.passengers.length - 1; i >= 0; i--) {
+    let passenger = minigame.passengers[i];
+    if (passenger.waiting && minigame.boat.pickup(passenger)) {
+      passenger.waiting = false;
+      minigame.passengers.splice(i, 1);
+      
+      minigame.passengers.push(new Passenger());
+    }
+  }
+  
+  if (minigame.boat.dropoff()) {
+    minigame.score++;
+    document.getElementById('game-score').textContent = minigame.score;
+    
+    for (let i = 0; i < 20; i++) {
+      glowOrbs.push(new GlowOrb(width * 0.9, height * 0.5 + random(-100, 100), chapter));
+    }
+  }
+}
+
+function drawMinigame() {
+  background(20, 40, 50);
+  
+  noStroke();
+  for (let y = height * 0.3; y < height * 0.8; y += 5) {
+    let alpha = map(y, height * 0.3, height * 0.8, 60, 100);
+    fill(30, 60, 75, alpha);
+    rect(0, y, width, 5);
+  }
+  
+  for (let i = 0; i < 20; i++) {
+    let x = random(width);
+    let y = random(height * 0.3, height * 0.8);
+    let shimmer = sin(frameCount * 0.05 + i) * 30 + 50;
+    fill(120, 200, 220, shimmer);
+    ellipse(x, y, 3, 3);
+  }
+  
+  noStroke();
+  fill(212, 175, 55, 100);
+  rect(width * 0.85, height * 0.3, width * 0.15, height * 0.5);
+  fill(244, 228, 193, 150);
+  rect(width * 0.87, height * 0.3, width * 0.13, height * 0.5);
+  
+  fill(244, 228, 193, 200);
+  textSize(16);
+  textAlign(CENTER);
+  text('Golden Shore', width * 0.915, height * 0.25);
+  
+  for (let passenger of minigame.passengers) {
+    passenger.draw();
+  }
+  
+  minigame.boat.draw();
+  
+  for (let i = glowOrbs.length - 1; i >= 0; i--) {
+    glowOrbs[i].update();
+    let orbPalette = {
+      glow: [120, 200, 220]
+    };
+    glowOrbs[i].draw(orbPalette);
+    if (glowOrbs[i].isDead()) glowOrbs.splice(i, 1);
+  }
+}
+
+function endMinigame() {
+  minigame.active = false;
+  document.getElementById('minigame-overlay').classList.remove('active');
+  
+  let completeDiv = document.querySelector('.minigame-complete');
+  let scoreDiv = completeDiv.querySelector('.minigame-complete-score');
+  let messageDiv = completeDiv.querySelector('.minigame-complete-message');
+  
+  scoreDiv.textContent = `You ferried ${minigame.score} soul${minigame.score !== 1 ? 's' : ''} across the river`;
+  
+  let messages = [
+    { min: 0, max: 5, text: "Vasudeva smiles gently. 'The river has much to teach you still. Patience comes with practice.'" },
+    { min: 6, max: 10, text: "Vasudeva nods approvingly. 'You are learning to listen. Each soul you ferry teaches you something.'" },
+    { min: 11, max: 15, text: "Vasudeva's eyes gleam with wisdom. 'You have ferried many souls. You begin to understand the river's flow.'" },
+    { min: 16, max: 999, text: "Vasudeva bows deeply. 'You have mastered the ferryman's art. You are ready to become the teacher.'" }
+  ];
+  
+  let message = messages.find(m => minigame.score >= m.min && minigame.score <= m.max);
+  messageDiv.textContent = message.text;
+  
+  completeDiv.classList.add('visible');
+  
+  if (minigame.score >= 10) {
+    choiceSystem.wisdom += 2;
+    choiceSystem.understanding += 1;
+    updatePathStats();
+  }
+}
+
+function closeMinigame() {
+  const completeDiv = document.querySelector('.minigame-complete');
+  const overlay = document.getElementById('minigame-overlay');
+  const invitation = document.getElementById('minigame-invitation');
+
+  completeDiv.classList.remove('visible');
+  overlay.classList.remove('active');
+  invitation.classList.remove('visible');
+
+  minigame.active = false;
+  minigame.unlocked = false;
+  minigame.passengers = [];
+  minigame.boat = null;
+
+  hasStarted = true;
+  transitioning = false;
+  choiceSystem.active = false;
+  quoteTimer = 0;
+  quoteFading = false;
+
+  chapterProgress += 1000;
+
+  updateQuote(CHAPTERS[chapter].quotes[currentQuote]);
+  updateChapterIndicator();
+}
+
+
+function playAgain() {
+  document.querySelector('.minigame-complete').classList.remove('visible');
+  startMinigame();
+}
+
+function updatePathStats() {
+  const detachment = -choiceSystem.attachment;
+  document.getElementById('wisdom-value').textContent = choiceSystem.wisdom;
+  document.getElementById('detachment-value').textContent = detachment;
+  document.getElementById('understanding-value').textContent = choiceSystem.understanding;
+  document.querySelector('.path-tracker').classList.add('visible');
+}
+
+function initializeChapter(chap) {
+  waterParticles = [];
+  lightRays = [];
+  lotusFlowers = [];
+  mandalas = [];
+  glowOrbs = [];
+  
+  // Create water particles
+  let particleCount = map(chap, 0, 4, 300, 500);
+  for (let i = 0; i < particleCount; i++) {
+    waterParticles.push(new WaterParticle(
+      random(width),
+      random(height),
+      chap
+    ));
+  }
+  
+  // Create light rays (more in awakening)
+  let rayCount = chap === 4 ? 15 : chap === 3 ? 8 : 5;
+  for (let i = 0; i < rayCount; i++) {
+    lightRays.push(new LightRay(random(width), chap));
+  }
+  
+  // Create lotus flowers (more in river and awakening)
+  if (chap >= 3) {
+    let lotusCount = chap === 4 ? 12 : 6;
+    for (let i = 0; i < lotusCount; i++) {
+      setTimeout(() => {
+        lotusFlowers.push(new LotusFlower(
+          random(width * 0.2, width * 0.8),
+          random(height * 0.3, height * 0.7),
+          chap
+        ));
+      }, i * 1000);
+    }
+  }
+  
+  // Create mandala (only in awakening)
+  if (chap === 4) {
+    setTimeout(() => {
+      mandalas.push(new Mandala(width / 2, height / 2, chap));
+    }, 2000);
+  }
+}
+
+// ==================== DRAW ====================
+
+function draw() {
+  time++;
+  
+  // If minigame is active, draw that instead
+  if (minigame.active) {
+    updateMinigame();
+    drawMinigame();
+    return;
+  }
+  
+  let currentChapter = CHAPTERS[chapter];
+  let palette = currentChapter.palette;
+  
+  // Background gradient
+  drawGradientBackground(palette);
+  
+  // Light rays
+  for (let ray of lightRays) {
+    ray.update();
+    ray.draw(palette);
+  }
+  
+  // Mandalas (background layer)
+  for (let i = mandalas.length - 1; i >= 0; i--) {
+    mandalas[i].update();
+    mandalas[i].draw(palette);
+  }
+  
+  // Draw flowing water effect
+  drawWaterLayer(palette);
+  
+  // Water particles
+  for (let i = waterParticles.length - 1; i >= 0; i--) {
+    waterParticles[i].update();
+    waterParticles[i].draw(palette);
+    
+    if (waterParticles[i].isDead()) {
+      waterParticles.splice(i, 1);
+      waterParticles.push(new WaterParticle(
+        random(width),
+        random(height),
+        chapter
+      ));
+    }
+  }
+  
+  // Lotus flowers
+  for (let lotus of lotusFlowers) {
+    lotus.update();
+    lotus.draw(palette);
+  }
+  
+  // Glow orbs
+  for (let i = glowOrbs.length - 1; i >= 0; i--) {
+    glowOrbs[i].update();
+    glowOrbs[i].draw(palette);
+    
+    if (glowOrbs[i].isDead()) {
+      glowOrbs.splice(i, 1);
+    }
+  }
+  
+  // Mouse interaction trail
+  if (hasStarted) {
+    drawMouseTrail(palette);
+  }
+  
+  // Invite minigame during River chapter
+  if (chapter === 3 && chapterProgress > 5000) {
+    inviteMinigame();
+  }
+  
+  // Chapter progression
+  if (hasStarted && !transitioning && !choiceSystem.active && !minigame.active && !minigame.unlocked) {
+    chapterProgress += deltaTime;
+    
+    // Check for philosophical choice triggers
+    for (let choice of PHILOSOPHICAL_CHOICES) {
+      if (choice.chapter === chapter && 
+          chapterProgress >= choice.trigger && 
+          chapterProgress < choice.trigger + 100 &&
+          !choiceSystem.playerPath.includes(choice)) {
+        presentChoice(choice);
+        break;
+      }
+    }
+    
+    // Update progress bar
+    let progress = (chapterProgress / currentChapter.duration) * 100;
+    document.querySelector('.progress-bar').style.width = progress + '%';
+    
+    // Quote cycling
+    quoteTimer += deltaTime;
+    if (quoteTimer > 7000 && !quoteFading) {
+      quoteFading = true;
+      document.querySelector('#quote-display').classList.remove('visible');
+      
+      setTimeout(() => {
+        currentQuote = (currentQuote + 1) % currentChapter.quotes.length;
+        updateQuote(currentChapter.quotes[currentQuote]);
+        quoteFading = false;
+      }, 2000);
+    }
+    
+    // Chapter transition
+    if (chapterProgress >= currentChapter.duration && chapter < CHAPTERS.length - 1) {
+      transitionToNextChapter();
+    }
+  }
+  
+  // Spawn ambient glowOrbs
+  if (frameCount % 30 === 0 && hasStarted) {
+    glowOrbs.push(new GlowOrb(
+      random(width),
+      height + 20,
+      chapter
+    ));
+  }
+  
+  // Special effects for awakening chapter
+  if (chapter === 4 && hasStarted) {
+    drawAwakeningEffects(palette);
+  }
+}
+
+// ==================== VISUAL LAYERS ====================
+
+function drawGradientBackground(palette) {
+  // Smooth gradient with noise
+  for (let y = 0; y < height; y += 2) {
+    let inter = map(y, 0, height, 0, 1);
+    let c1 = color(palette.bg1[0], palette.bg1[1], palette.bg1[2]);
+    let c2 = color(palette.bg2[0], palette.bg2[1], palette.bg2[2]);
+    let c = lerpColor(c1, c2, inter);
+    
+    // Add subtle noise
+    let noiseVal = noise(y * 0.01, time * 0.001) * 10;
+    stroke(
+      red(c) + noiseVal,
+      green(c) + noiseVal,
+      blue(c) + noiseVal
+    );
+    line(0, y, width, y);
+  }
+}
+
+function drawWaterLayer(palette) {
+  // Flowing, organic water simulation
+  noFill();
+  
+  for (let layer = 0; layer < 15; layer++) {
+    let yBase = height * 0.5 + (layer - 7) * 30;
+    let alpha = 80 - abs(layer - 7) * 8;
+    
+    stroke(palette.accent1[0], palette.accent1[1], palette.accent1[2], alpha);
+    strokeWeight(1.5);
+    
+    beginShape();
+    for (let x = 0; x <= width; x += 10) {
+      let noiseVal = noise(x * 0.003, yBase * 0.002, time * 0.005);
+      let wave = sin(time * 0.02 + x * 0.01 + layer * 0.5) * 15;
+      let y = yBase + wave + (noiseVal - 0.5) * 30;
+      curveVertex(x, y);
+    }
+    endShape();
+  }
+  
+  // Highlight shimmer
+  for (let i = 0; i < 8; i++) {
+    let y = height * 0.5 - 40 + i * 12;
+    stroke(palette.glow[0], palette.glow[1], palette.glow[2], 40 - i * 4);
+    strokeWeight(2);
+    
+    beginShape();
+    for (let x = 0; x <= width; x += 15) {
+      let shimmer = sin(time * 0.03 + x * 0.02 + i) * 10;
+      curveVertex(x, y + shimmer);
+    }
+    endShape();
+  }
+}
+
+function drawMouseTrail(palette) {
+  if (mouseTrail.length > 0) {
+    noFill();
+    stroke(palette.glow[0], palette.glow[1], palette.glow[2], 100);
+    strokeWeight(3);
+    
+    beginShape();
+    for (let pos of mouseTrail) {
+      curveVertex(pos.x, pos.y);
+    }
+    endShape();
+    
+    // Fade trail
+    for (let i = mouseTrail.length - 1; i >= 0; i--) {
+      mouseTrail[i].alpha -= 5;
+      if (mouseTrail[i].alpha <= 0) {
+        mouseTrail.splice(i, 1);
+      }
+    }
+  }
+}
+
+function drawAwakeningEffects(palette) {
+  // Radial glow from center
+  push();
+  translate(width / 2, height / 2);
+  
+  noStroke();
+  for (let r = 300; r > 0; r -= 20) {
+    let alpha = map(r, 0, 300, 30, 0);
+    fill(palette.glow[0], palette.glow[1], palette.glow[2], alpha);
+    ellipse(0, 0, r * 2, r * 2);
+  }
+  
+  // Rotating symbols
+  let symbolCount = 8;
+  for (let i = 0; i < symbolCount; i++) {
+    let angle = (TWO_PI / symbolCount) * i + time * 0.005;
+    let radius = 250 + sin(time * 0.02 + i) * 30;
+    let x = cos(angle) * radius;
+    let y = sin(angle) * radius;
+    
+    push();
+    translate(x, y);
+    rotate(angle);
+    fill(palette.glow[0], palette.glow[1], palette.glow[2], 150);
+    textSize(30);
+    textAlign(CENTER, CENTER);
+    text('ॐ', 0, 0);
+    pop();
+  }
+  
+  pop();
+}
+
+// ==================== CHAPTER TRANSITIONS ====================
+
+function transitionToNextChapter() {
+  transitioning = true;
+  
+  // Fade out current chapter
+  setTimeout(() => {
+    chapter++;
+    chapterProgress = 0;
+    currentQuote = 0;
+    quoteTimer = 0;
+    
+    // Update UI
+    updateChapterIndicator();
+    updateQuote(CHAPTERS[chapter].quotes[0]);
+    
+    // Initialize new chapter visuals
+    initializeChapter(chapter);
+    
+    // Special effect for awakening
+    if (chapter === 4) {
+      document.querySelector('.om-symbol').classList.add('enlightened');
+    }
+    
+    transitioning = false;
+  }, 2000);
+}
+
+function updateChapterIndicator() {
+  let indicator = document.querySelector('.chapter-indicator');
+  indicator.textContent = CHAPTERS[chapter].name;
+  indicator.classList.add('visible');
+}
+
+function updateQuote(text) {
+  let quoteDisplay = document.querySelector('#quote-display');
+  let quoteText = document.querySelector('.quote-text');
+  
+  quoteText.textContent = '"' + text + '"';
+  
+  setTimeout(() => {
+    quoteDisplay.classList.add('visible');
+    quoteTimer = 0;
+  }, 100);
+}
+
+// ==================== CHOICE SYSTEM ====================
+
+function presentChoice(choice) {
+  choiceSystem.active = true;
+  choiceSystem.currentChoice = choice;
+  
+  // Pause quote display
+  document.querySelector('#quote-display').classList.remove('visible');
+  
+  // Show choice overlay
+  const overlay = document.querySelector('#choice-overlay');
+  const questionEl = overlay.querySelector('.choice-question');
+  const contextEl = overlay.querySelector('.choice-context');
+  const optionsEl = overlay.querySelector('.choice-options');
+  
+  questionEl.textContent = choice.question;
+  contextEl.textContent = choice.context;
+  
+  // Clear and populate options
+  optionsEl.innerHTML = '';
+  choice.options.forEach((option, index) => {
+    const optionDiv = document.createElement('div');
+    optionDiv.className = 'choice-option';
+    optionDiv.innerHTML = `
+      <div class="choice-option-text">${option.text}</div>
+      <div class="choice-option-desc">${option.desc}</div>
+    `;
+    optionDiv.onclick = () => selectChoice(option, choice);
+    optionsEl.appendChild(optionDiv);
+  });
+  
+  overlay.classList.add('active');
+}
+
+function selectChoice(option, choice) {
+  // Update stats
+  choiceSystem.wisdom += option.wisdom;
+  choiceSystem.attachment += option.attachment;
+  choiceSystem.understanding += option.understanding;
+  
+  // Calculate detachment (inverse of attachment)
+  const detachment = -choiceSystem.attachment;
+  
+  // Update display
+  document.getElementById('wisdom-value').textContent = choiceSystem.wisdom;
+  document.getElementById('detachment-value').textContent = detachment;
+  document.getElementById('understanding-value').textContent = choiceSystem.understanding;
+  
+  // Make path tracker visible after first choice
+  document.querySelector('.path-tracker').classList.add('visible');
+  
+  // Hide choice overlay
+  document.querySelector('#choice-overlay').classList.remove('active');
+  
+  // Show insight reveal
+  showInsight(option.insight);
+  
+  // Mark this choice as completed
+  choiceSystem.playerPath.push(choice);
+  
+  // Visual feedback - spawn special particles
+  for (let i = 0; i < 50; i++) {
+    glowOrbs.push(new GlowOrb(
+      width/2 + random(-200, 200),
+      height/2 + random(-150, 150),
+      chapter
+    ));
+  }
+}
+
+function showInsight(insight) {
+  const revealEl = document.querySelector('.insight-reveal');
+  
+  revealEl.querySelector('.insight-title').textContent = insight.title;
+  revealEl.querySelector('.insight-text').textContent = insight.text;
+  revealEl.querySelector('.insight-quote').textContent = insight.quote;
+  
+  revealEl.classList.add('visible');
+  
+  // Continue button
+  revealEl.querySelector('.insight-continue').onclick = () => {
+    revealEl.classList.remove('visible');
+    choiceSystem.active = false;
+    
+    // Resume quote display
+    setTimeout(() => {
+      updateQuote(CHAPTERS[chapter].quotes[currentQuote]);
+    }, 1000);
+  };
+}
+
+// ==================== INTERACTION ====================
+
+function mouseMoved() {
+  if (!hasStarted) {
+    hasStarted = true;
+    document.querySelector('#title-overlay').classList.add('hidden');
+    document.querySelector('.om-symbol').classList.add('visible');
+    
+    setTimeout(() => {
+      updateChapterIndicator();
+      updateQuote(CHAPTERS[0].quotes[0]);
+    }, 3000);
+  }
+  
+  // Update custom cursor
+  let cursor = document.querySelector('#custom-cursor');
+  cursor.style.left = mouseX + 'px';
+  cursor.style.top = mouseY + 'px';
+  
+  // Add to trail
+  mouseTrail.push({
+    x: mouseX,
+    y: mouseY,
+    alpha: 100
+  });
+  
+  if (mouseTrail.length > 30) {
+    mouseTrail.shift();
+  }
+  
+  // Spawn particle at mouse
+  if (frameCount % 5 === 0) {
+    waterParticles.push(new WaterParticle(mouseX, mouseY, chapter));
+    glowOrbs.push(new GlowOrb(mouseX, mouseY, chapter));
+  }
+  
+  lastMouseMove = millis();
+}
+
+function mouseClicked() {
+  // Spawn lotus at click
+  if (hasStarted) {
+    lotusFlowers.push(new LotusFlower(mouseX, mouseY, chapter));
+    
+    // Spawn burst of particles
+    for (let i = 0; i < 20; i++) {
+      let angle = (TWO_PI / 20) * i;
+      let x = mouseX + cos(angle) * 50;
+      let y = mouseY + sin(angle) * 50;
+      waterParticles.push(new WaterParticle(x, y, chapter));
+    }
+  }
+}
+
+function windowResized() {
+  resizeCanvas(windowWidth, windowHeight);
+  initializeChapter(chapter);
+}
+
+// ==================== UTILITY ====================
+
+function windowResized() {
+  resizeCanvas(windowWidth, windowHeight);
+}
+
+// Keyboard handler
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape' && minigame.active) {
+    endMinigame();
+  }
+});
+
+</script>
+</body>
+</html>
